@@ -37,7 +37,7 @@ def get_qemu_process(arch,kdir,file) -> subprocess.Popen:
       '-m', '1024M',
       '-kernel', kernel_img,
       '-append', f'{append} DEBUG=0 KUNIT_MODULE={file} oops=panic panic=1',
-      '-initrd', '/tools/initrd_arm64.gz',
+      '-initrd', '/tools/initrd/initrd_arm64.gz',
       '-fsdev', f'local,security_model=none,id=fsdev9p,path={os.getcwd()}',
       '-device', 'virtio-9p-pci,fsdev=fsdev9p,mount_tag=hostshare',
       '-no-reboot',

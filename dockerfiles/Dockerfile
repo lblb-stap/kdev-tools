@@ -22,8 +22,7 @@ RUN sed -i 's/deb.debian.org/mirrors.ustc.edu.cn/g' /etc/apt/sources.list.d/debi
         gettext \
         make \
         gcc \
-        gcc-multilib \
-        g++-multilib \
+        g++ \
         gdb \
         git \
         lcov \

@@ -8,6 +8,6 @@ test-kunit:
   stage: test
   tags: 
     - docker
-  image: xxxxxx:9000/kdev-tools/kdev-tools
+  image: kdev-tools/kdev-tools
   script:
     - make kunit

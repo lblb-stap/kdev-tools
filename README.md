@@ -54,7 +54,6 @@
 ├── kernels/                    # 预编译的 Linux 内核产物（linux-6.9 头文件、配置与 Image.gz，与 gcc-12 严格对齐）
 ├── dockerfiles/                # 基础编译与运行环境镜像构建文件（kunit/kdev-tools）
 ├── tools/                      # 核心工具集
-│   ├── busybox-1.36.1.tar.bz2  # 用于构建极简测试根文件系统（rootfs）的 BusyBox 源码包
 │   ├── initrd_arm64.gz         # 基于 BusyBox 1.36.1 制作并内置 /bin/init 引导脚本的根文件系统镜像
 │   └── kunit_tools/            # 从 Linux 内核抽离并二次封装的 KUnit 调度、日志解析与覆盖率生成 Python 脚本
 └── kunit-demo/                 # 驱动单元测试与覆盖率接入示例 Demo（含条件编译 Makefile 与 KUnit 测试用例）
@@ -70,34 +69,118 @@
 
 ```bash
 make build
+
+
 ```
 
 ### 2. 本地开发一键自测
-在驱动目录（如 `kunit-demo/`）下直接执行 `make test`，自动拉起容器完成编译、QEMU 测试及 HTML 覆盖率报告生成：
+在驱动目录（如 `kdev-demo/`）下直接执行 `make test`，自动拉起容器完成编译、QEMU 测试及 HTML 覆盖率报告生成：
 
 ```bash
-cd kunit-demo
+cd kdev-demo
 make test
+
+------------start--------------
+9p Mount successful
+loading ko file ...
+[    1.430450] kdev_demo_unit: loading out-of-tree module taints kernel.
+[    1.434744] version magic: 0x4232322a
+[    1.436154] KTAP version 1
+[    1.436223] 1..2
+[    1.436399]     KTAP version 1
+[    1.436457]     # Subtest: demo
+[    1.436739]     # module: kdev_demo_unit
+[    1.437004]     1..2
+[    1.438490]     ok 1 demo_test_01
+[    1.438915]     ok 2 get_user_id_test
+[    1.439123] # demo: pass:2 fail:0 skip:0 total:2
+[    1.439220] # Totals: pass:2 fail:0 skip:0 total:2
+[    1.439331] ok 1 demo
+[    1.439452]     KTAP version 1
+[    1.439492]     # Subtest: demo2
+[    1.439573]     # module: kdev_demo_unit
+[    1.439583]     1..2
+[    1.440215]     ok 1 demo2_test_01
+[    1.440584]     ok 2 get2_user_id_test
+[    1.440659] # demo2: pass:2 fail:0 skip:0 total:2
+[    1.440712] # Totals: pass:2 fail:0 skip:0 total:2
+[    1.440766] ok 2 demo2
+[    1.443776] insmod (47) used greatest stack depth: 12080 bytes left
+copy gcda file ...
+Copying .gcda files to /data/...
+------------end--------------
+[    4.531885] sysrq: Resetting
+[01:08:39] ============================================================
+[01:08:39] ==================== demo (2 subtests) =====================
+[01:08:39] [PASSED] demo_test_01
+[01:08:39] [PASSED] get_user_id_test
+[01:08:39] ====================== [PASSED] demo =======================
+[01:08:39] ==================== demo2 (2 subtests) ====================
+[01:08:39] [PASSED] demo2_test_01
+[01:08:39] [PASSED] get2_user_id_test
+[01:08:39] ====================== [PASSED] demo2 ======================
+[01:08:39] ============================================================
+[01:08:39] Testing complete. Ran 4 tests: passed: 4
+Capturing coverage data from /work
+Subroutine read_intermediate_text redefined at /usr/bin/geninfo line 2637.
+Subroutine read_intermediate_json redefined at /usr/bin/geninfo line 2669.
+Subroutine intermediate_text_to_info redefined at /usr/bin/geninfo line 2717.
+Subroutine intermediate_json_to_info redefined at /usr/bin/geninfo line 2806.
+Subroutine get_output_fd redefined at /usr/bin/geninfo line 2886.
+Subroutine print_gcov_warnings redefined at /usr/bin/geninfo line 2914.
+Subroutine process_intermediate redefined at /usr/bin/geninfo line 2944.
+Found gcov version: 12.2.0
+Using intermediate gcov format
+Using JSON module JSON::XS
+Scanning /work for .gcda files ...
+Found 3 data files in /work
+Processing work/user.gcda
+Processing work/demo2_test.gcda
+Processing work/demo1_test.gcda
+Finished .info-file creation
+Reading tracefile raw_coverage.info
+Extracting /work/demo1_test.c
+Extracting /work/demo2_test.c
+Extracting /work/user.c
+Extracted 3 files
+Writing data to coverage.info
+Summary coverage rate:
+  lines......: 88.9% (24 of 27 lines)
+  functions..: 90.0% (9 of 10 functions)
+  branches...: no data found
+Reading data file coverage.info
+Found 3 entries.
+No common filename prefix found!
+Writing .css and .png files.
+Generating output.
+Processing file /work/demo2_test.c
+Processing file /work/demo1_test.c
+Processing file /work/user.c
+Writing directory view page.
+Overall coverage rate:
+  lines......: 88.9% (24 of 27 lines)
+  functions..: 90.0% (9 of 10 functions)
 ```
+代码覆盖率报告生成位置：kdev-demo/coverage_report_* 
 
 ### 3. GitLab CI/CD 快速集成
 在项目根目录配置 `.gitlab-ci.yml`，直接调用 `make kunit` 即可在容器内无缝执行测试并归档 HTML 覆盖率报告：
 
 ```yaml
+variables:
+  CROSS_COMPILE: "/usr/bin/"
+
 stages:
   - test
 
-driver_kunit_test:
+test-kunit:
   stage: test
-  image: kunit/kdev-tools:latest
+  tags: 
+    - docker
+  image: kdev-tools/kdev-tools
   script:
-    - cd kunit-demo
     - make kunit
-  artifacts:
-    when: always
-    paths:
-      - kunit-demo/coverage_report_*/
-    expire_in: 7 days
+
 ```
 
 ### 4. 结果校验

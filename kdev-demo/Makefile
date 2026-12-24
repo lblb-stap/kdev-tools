@@ -35,7 +35,7 @@ test:
 		--privileged	\
 		--device=/dev/kvm  \
 		-v $(PWD):/work \
-		kunit/kdev-tools /tools/kunit_tools/kunit.py run -d LINUX_6_9 -f $(unit_koname) -a aarch64
+		kdev-tools/kdev-tools /tools/kunit_tools/kunit.py run -d LINUX_6_9 -f $(unit_koname) -a aarch64
 
 # ci/cd 调用 不需关注
 kunit:
