@@ -191,3 +191,13 @@ echo $?
 # 0   ：所有单元测试通过，且覆盖率报告生成成功
 # 非 0 ：存在失败用例或执行异常（如内核崩溃/超时）
 ```
+
+## 🤖 AI 驱动开发 Skill（自动写测与自愈验证）
+
+本仓库已在 `.claude/skills/linux-driver-kunit/SKILL.md` 中内置了 AI Agent 技能规范，支持 Claude Code、Cursor 等主流 AI 编程工具。
+
+### 使用方式
+1. **在当前仓库直接使用**：用 Claude Code 或 Cursor 打开本项目，AI 会自动加载该 Skill。你只需直接提需求，例如：
+   > “帮我在 `kdev-demo/` 下新增一个字符设备 ioctl 参数校验函数，并写好 KUnit 单元测试跑通覆盖率。”
+   AI 会自动编写代码、执行 `make test` 拉起 QEMU 验证、检查 `Overall coverage rate` 并在报错时自动修复。
+2. **迁移到其他驱动项目**：只需将本仓库的 `.claude/skills/linux-driver-kunit` 文件夹复制到你的目标驱动仓库根目录即可生效。
