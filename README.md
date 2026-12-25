@@ -48,18 +48,17 @@
 ---
 
 ## 📁 目录结构
-
 ```text
 .
+├── .github/skills/             # VS Code Copilot Agent 技能规范目录（linux-driver-kunit/SKILL.md）
 ├── kernels/                    # 预编译的 Linux 内核产物（linux-6.9 头文件、配置与 Image.gz，与 gcc-12 严格对齐）
 ├── dockerfiles/                # 基础编译与运行环境镜像构建文件（kunit/kdev-tools）
 ├── tools/                      # 核心工具集
 │   ├── initrd_arm64.gz         # 基于 BusyBox 1.36.1 制作并内置 /bin/init 引导脚本的根文件系统镜像
 │   └── kunit_tools/            # 从 Linux 内核抽离并二次封装的 KUnit 调度、日志解析与覆盖率生成 Python 脚本
-└── kunit-demo/                 # 驱动单元测试与覆盖率接入示例 Demo（含条件编译 Makefile 与 KUnit 测试用例）
+└── kdev-demo/                  # 驱动单元测试与覆盖率接入示例 Demo（含条件编译 Makefile 与 KUnit 测试用例）
 ```
 
----
 
 
 ## 🚀 快速开始
@@ -140,7 +139,7 @@ Processing work/demo1_test.gcda
 Finished .info-file creation
 Reading tracefile raw_coverage.info
 Extracting /work/demo1_test.c
-Extracting /work/demo2_test.c
+
 Extracting /work/user.c
 Extracted 3 files
 Writing data to coverage.info
@@ -192,12 +191,21 @@ echo $?
 # 非 0 ：存在失败用例或执行异常（如内核崩溃/超时）
 ```
 
-## 🤖 AI 驱动开发 Skill（自动写测与自愈验证）
 
-本仓库已在 `.claude/skills/linux-driver-kunit/SKILL.md` 中内置了 AI Agent 技能规范，支持 Claude Code、Cursor 等主流 AI 编程工具。
+---
+
+## 🤖 AI 驱动开发 Skill（VS Code Copilot 自动写测与自愈验证）
+
+本仓库已在 `.github/skills/linux-driver-kunit/SKILL.md` 中内置了 Agent 技能规范，原生支持 **VS Code 自带的 GitHub Copilot Chat（Agent 模式）**。
 
 ### 使用方式
-1. **在当前仓库直接使用**：用 Claude Code 或 Cursor 打开本项目，AI 会自动加载该 Skill。你只需直接提需求，例如：
-   > “帮我在 `kdev-demo/` 下新增一个字符设备 ioctl 参数校验函数，并写好 KUnit 单元测试跑通覆盖率。”
-   AI 会自动编写代码、执行 `make test` 拉起 QEMU 验证、检查 `Overall coverage rate` 并在报错时自动修复。
-2. **迁移到其他驱动项目**：只需将本仓库的 `.claude/skills/linux-driver-kunit` 文件夹复制到你的目标驱动仓库根目录即可生效。
+
+1. **在当前仓库直接使用**：
+   * 用 **VS Code** 打开本项目，按 `Ctrl + Alt + I`（Mac 为 `Cmd + Ctrl + I`）打开右侧 Chat 面板。
+   * 将输入框左下角的模式切换为 **`Agent`**（确保 VS Code 设置中已开启 `chat.useAgentSkills`）。
+   * 直接输入需求（也可输入 `/linux-driver-kunit` 显式调用），例如：
+     > “帮我在 `kdev-demo/` 下新增一个字符设备 ioctl 参数校验函数，并写好 KUnit 单元测试跑通覆盖率。”
+   * Copilot Agent 会自动编写代码、调用集成终端执行 `make test` 拉起 QEMU 验证、解析 `Overall coverage rate` 并在报错时自动修复。
+
+2. **迁移到其他驱动项目**：
+   * 只需将本仓库的 `.github/skills/linux-driver-kunit` 文件夹复制到你的目标驱动仓库根目录，用 VS Code 打开即可自动生效。
